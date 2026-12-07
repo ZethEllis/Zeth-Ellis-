@@ -10,6 +10,10 @@ export default function JobPostings({ jobs }: { jobs: JobPosting[] }) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold">Sample job openings</h2>
+      <p className="mt-1 text-sm text-slate-500">
+        <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Sample data</span>
+        Made-up examples of typical roles and pay. The live ads above are real.
+      </p>
       <ul className="mt-3 grid gap-3">
         {jobs.map((j) => (
           <li key={j.id} className="rounded-2xl border border-slate-200 bg-white p-4">

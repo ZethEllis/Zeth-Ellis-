@@ -132,6 +132,20 @@ export default function AuthForm({ initialError }: { initialError?: string }) {
     });
   };
 
+  /** Emails a reset link; the link signs the user in and opens /reset-password to choose a new one. */
+  const forgotPassword = () => {
+    const address = email.trim();
+    if (!address) return fail("Type your email above first, then click Forgot password.");
+    attempt(async (supabase) => {
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+      if (error) return fail(error.message);
+      setSentText("for a link to choose a new password");
+      setStatus("sent");
+    });
+  };
+
   if (status === "sent") {
     return (
       <div className="rounded-xl bg-green-50 p-4 text-green-800">
@@ -203,9 +217,16 @@ export default function AuthForm({ initialError }: { initialError?: string }) {
           {busy ? "One moment…" : mode === "link" ? "Email me a sign-in link" : creating ? "Create account" : "Sign in"}
         </button>
         {mode === "password" && (
-          <button type="button" onClick={() => setCreating(!creating)} className="text-sm text-slate-500 hover:text-slate-900">
-            {creating ? "Already have an account? Sign in" : "New here? Create an account"}
-          </button>
+          <div className="flex flex-wrap justify-between gap-2 text-sm">
+            <button type="button" onClick={() => setCreating(!creating)} className="text-slate-500 hover:text-slate-900">
+              {creating ? "Already have an account? Sign in" : "New here? Create an account"}
+            </button>
+            {!creating && (
+              <button type="button" onClick={forgotPassword} disabled={busy} className="text-brand-700 hover:underline">
+                Forgot password?
+              </button>
+            )}
+          </div>
         )}
         {status === "error" && <p role="alert" className="text-sm text-red-600">{message}</p>}
       </form>
