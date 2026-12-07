@@ -35,6 +35,13 @@ export async function deleteComparison(id: string) {
   revalidatePath("/dashboard");
 }
 
+export async function deletePlan(id: string) {
+  const supabase = await createClient();
+  // Row Level Security only lets people delete their own plans.
+  await supabase.from("career_plans").delete().eq("id", id);
+  revalidatePath("/dashboard");
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();

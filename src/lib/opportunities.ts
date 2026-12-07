@@ -54,3 +54,53 @@ export async function getPrograms(slug: string): Promise<Program[]> {
     return [];
   }
 }
+
+export type CareerStory = { id: number; person_name: string; years_experience: number; story: string };
+
+export type CareerEvent = {
+  id: number;
+  title: string;
+  kind: string;
+  city: string;
+  starts_on: string;
+  career_slug: string | null;
+};
+
+/** "Day in the life" stories for a career (synthetic). Empty if Supabase isn't set up. */
+export async function getStories(slug: string): Promise<CareerStory[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("career_stories")
+      .select("id, person_name, years_experience, story")
+      .eq("career_slug", slug);
+    return error ? [] : (data as CareerStory[]);
+  } catch {
+    return [];
+  }
+}
+
+/** Today's date in Alberta time (YYYY-MM-DD), so "upcoming" matches what the student sees on their calendar. */
+export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Edmonton" });
+
+/**
+ * Upcoming events, soonest first. With a slug: events for that career plus general events (no career).
+ * Empty if Supabase isn't set up.
+ */
+export async function getEvents(slug?: string): Promise<CareerEvent[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createClient();
+    let query = supabase
+      .from("events")
+      .select("id, title, kind, city, starts_on, career_slug")
+      .gte("starts_on", today())
+      .order("starts_on");
+    if (slug) query = query.or(`career_slug.eq.${slug},career_slug.is.null`);
+    const { data, error } = await query;
+    return error ? [] : (data as CareerEvent[]);
+  } catch {
+    return [];
+  }
+}

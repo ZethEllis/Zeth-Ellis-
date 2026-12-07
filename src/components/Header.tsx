@@ -32,6 +32,7 @@ export default async function Header() {
               { href: "/#browse", label: "Browse all careers", hint: "Pay, training and outlook" },
               { href: "/sandbox", label: "Career sandbox", hint: "Move sliders, see your matches" },
               { href: "/compare", label: "Compare careers", hint: "Side by side, with AI" },
+              { href: "/events", label: "Events", hint: "Career fairs, workshops, job shadows" },
             ]}
           />
           <NavDropdown

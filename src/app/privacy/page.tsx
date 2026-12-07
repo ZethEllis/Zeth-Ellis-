@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             <li>Your email address, so you can sign in.</li>
             <li>The careers you save to your shortlist.</li>
             <li>Your quiz results, so you can reopen them.</li>
-            <li>AI comparisons you ask for, so you can read them again.</li>
+            <li>AI comparisons and action plans you ask for, so you can read them again.</li>
           </ul>
           <p className={item}>
             That's all. We don't ask for your name, age, school, location or anything else, because the product doesn't need it.
@@ -32,14 +32,14 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-semibold">Who can see it</h2>
           <p className={item}>
-            Only you. The database uses row level security, so each account can only read and change its own saved careers, quiz results
-            and comparisons. Nothing is shared or sold.
+            Only you. The database uses row level security, so each account can only read and change its own saved careers, quiz results,
+            comparisons and plans. Nothing is shared or sold.
           </p>
         </section>
         <section>
           <h2 className="font-semibold">Outside services</h2>
           <p className={item}>
-            When you click Compare with AI, the careers' facts from this site (not your email or any personal details) are sent to an AI
+            When you click Compare with AI or Make my plan, the careers' facts from this site and public job ads (not your email or any personal details) are sent to an AI
             model through OpenRouter. Live job ads come from Adzuna; your browser asks our server, and our server asks Adzuna, so Adzuna
             never sees who you are.
           </p>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-semibold">Removing your data</h2>
           <p className={item}>
-            You can delete saved careers and AI comparisons yourself on{" "}
+            You can delete saved careers, AI comparisons and action plans yourself on{" "}
             <Link href="/dashboard" className="text-brand-700 hover:underline">My shortlist</Link>. To delete your whole account, contact
             the project owner and it will be removed with everything linked to it.
           </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { LiveJob } from "@/app/api/live-jobs/route";
+import type { LiveJob } from "@/lib/liveJobs";
 
 const money = (n: number) => `$${Math.round(n / 1000)}k`;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric" });

@@ -63,7 +63,7 @@ If the AI or Adzuna keys are missing or wrong, the site still works: those secti
 ## 4. Database setup and seed data
 
 1. Create a Supabase project.
-2. In **SQL Editor**, run every file in `supabase/migrations/` in order (`001` to `006`).
+2. In **SQL Editor**, run every file in `supabase/migrations/` in order (`001` to `007`).
 3. Load the careers: `npm run seed` (uses `SUPABASE_SERVICE_ROLE_KEY` from `.env.local`). Migration `004` already inserts the sample schools, programs, employers, job postings, stories and events; `005` adds lookup tables.
 4. In **Authentication → URL Configuration**, set Site URL to your live URL and add `https://<your-domain>/**` and `https://*-<your-vercel-team>.vercel.app/**` to Redirect URLs (needed for email links and password reset).
 
@@ -75,6 +75,7 @@ If the AI or Adzuna keys are missing or wrong, the site still works: those secti
 | `quiz_results` | A user's saved quiz answers (encoded) | Owner only |
 | `saved_careers` | A user's shortlist | Owner only |
 | `ai_comparisons` | AI comparisons a user asked for (2-3 career slugs, text, model) | Owner only |
+| `career_plans` | AI 12-month action plans a user asked for (career slug, text, model) | Owner only |
 | `schools`, `programs` | Where to train (synthetic) | Everyone reads |
 | `employers`, `job_postings` | Sample job openings (synthetic) | Everyone reads |
 | `career_stories`, `events` | Synthetic supporting content | Everyone reads |
@@ -94,9 +95,12 @@ Row Level Security is on for every table. Volumes today: 30 careers, 60 programs
 | Matching and ranking (three lenses: interests, work style, practical) | `src/lib/matching.ts`, `src/lib/sandbox.ts` |
 | Quiz | `src/lib/quiz.ts`, `src/components/QuizRunner.tsx` |
 | Sandbox page | `src/app/sandbox`, `src/components/Sandbox.tsx` |
-| Career page (facts, training, live + sample jobs) | `src/app/careers/[slug]/page.tsx` |
+| Career page (facts, training, live + sample jobs, stories, events) | `src/app/careers/[slug]/page.tsx` |
+| Cost and payback calculator | `src/lib/pay.ts`, `src/components/PaybackCalculator.tsx` |
+| AI action plan (rules, prompt, saving) | `src/lib/plan.ts`, `src/components/AiPlan.tsx`, `src/components/SavedPlans.tsx` |
+| Events page with filters | `src/app/events/page.tsx`, `src/components/EventList.tsx` |
 | AI comparison (rules, prompt, saving) | `src/lib/compare.ts`, `src/lib/ai.ts`, `src/components/AiCompare.tsx` |
-| Live job ads | `src/app/api/live-jobs/route.ts`, `src/components/LiveJobs.tsx` |
+| Live job ads | `src/lib/liveJobs.ts`, `src/app/api/live-jobs/route.ts`, `src/components/LiveJobs.tsx` |
 | Sign in, sign out, password reset | `src/components/AuthForm.tsx`, `src/app/auth/callback`, `src/app/reset-password`, `src/app/actions.ts` |
 | Session refresh + protecting `/dashboard` | `src/middleware.ts`, `src/lib/supabase/middleware.ts` |
 | Shortlist page | `src/app/dashboard/page.tsx` |
@@ -115,12 +119,16 @@ Row Level Security is on for every table. Volumes today: 30 careers, 60 programs
 | GET | `/api/comparisons` | My saved AI comparisons | Signed in |
 | DELETE | `/api/comparisons?id={id}` | Delete one of my comparisons | Signed in |
 | GET | `/api/quiz-results` | My past quiz results | Signed in |
+| GET | `/api/plan` | My saved action plans | Signed in |
+| POST | `/api/plan` `{ career }` | AI 12-month action plan for a saved career, using live job ads; saved to my account | Signed in |
+| DELETE | `/api/plan?id={id}` | Delete one of my plans | Signed in |
 | GET | `/auth/callback` | Finishes email-link, OAuth and password-reset sign-in | Supabase redirects |
 
 ### Rules enforced in code (not left to the AI)
 
 - AI compare requires sign-in, accepts only real career slugs, 2 to 3 of them, no duplicates.
-- The model only receives facts from this database; replies are capped (700 tokens), stripped of markdown and limited to 4,000 characters before saving.
+- AI plans only for careers on the user's shortlist, at most 5 per account per day.
+- The model only receives facts from this database (plus public live job ads for plans); replies are capped (700 tokens), stripped of markdown and limited to 4,000 characters before saving.
 - Users can only read or change their own rows (Row Level Security).
 - Keys never leave the server; logs never print request URLs that contain keys.
 

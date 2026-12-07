@@ -3,6 +3,7 @@ import CareerList from "@/components/CareerList";
 import EmptyShortlist from "@/components/EmptyShortlist";
 import PastResults from "@/components/PastResults";
 import SavedComparisons from "@/components/SavedComparisons";
+import SavedPlans from "@/components/SavedPlans";
 import { getCareers } from "@/lib/careers";
 import { createClient } from "@/lib/supabase/server";
 import { getSavedSlugs } from "@/lib/user";
@@ -12,11 +13,12 @@ export const metadata = { title: "My shortlist — Career E-Sandbox" };
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   const { reset } = await searchParams;
   const supabase = await createClient();
-  const [saved, careers, { data: results }, { data: comparisons }] = await Promise.all([
+  const [saved, careers, { data: results }, { data: comparisons }, { data: plans }] = await Promise.all([
     getSavedSlugs(),
     getCareers(),
     supabase.from("quiz_results").select("id, code, created_at").order("created_at", { ascending: false }).limit(5),
     supabase.from("ai_comparisons").select("id, career_slugs, body, created_at").order("created_at", { ascending: false }).limit(10),
+    supabase.from("career_plans").select("id, career_slug, body, created_at").order("created_at", { ascending: false }).limit(10),
   ]);
   const shortlist = careers.filter((c) => saved.has(c.slug));
   const titles = Object.fromEntries(careers.map((c) => [c.slug, c.title]));
@@ -36,6 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
       </div>
       {shortlist.length ? <CareerList items={shortlist} saved={saved} canSave /> : <EmptyShortlist />}
+      <SavedPlans items={plans ?? []} titles={titles} />
       <SavedComparisons items={comparisons ?? []} titles={titles} />
       <PastResults results={results ?? []} />
     </div>
