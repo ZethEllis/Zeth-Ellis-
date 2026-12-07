@@ -2,19 +2,27 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { compareWithAI } from "@/app/actions";
 
 /** "Ask AI" panel under the comparison table. Gemini writes a plain-language comparison of the picked careers. */
 export default function AiCompare({ slugs, signedIn }: { slugs: string[]; signedIn: boolean }) {
-  const [answer, setAnswer] = useState<{ key: string; text?: string; error?: string } | null>(null);
+  const [answer, setAnswer] = useState<{ key: string; text?: string; saved?: boolean; error?: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const key = slugs.join(",");
   const current = answer?.key === key ? answer : null;
 
   function ask() {
     startTransition(async () => {
-      const res = await compareWithAI(slugs);
-      setAnswer({ key, ...res });
+      try {
+        const res = await fetch("/api/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ careers: slugs }),
+        });
+        const data = await res.json().catch(() => ({}));
+        setAnswer(res.ok ? { key, text: data.text, saved: data.saved } : { key, error: data.error ?? "The AI couldn't answer right now." });
+      } catch {
+        setAnswer({ key, error: "The AI couldn't answer right now. Check your connection and try again." });
+      }
     });
   }
 
@@ -41,7 +49,16 @@ export default function AiCompare({ slugs, signedIn }: { slugs: string[]; signed
       </div>
       {current?.text && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">{current.text}</p>}
       {current?.error && <p className="mt-4 text-sm text-red-600">{current.error}</p>}
-      {current?.text && <p className="mt-3 text-xs text-slate-500">AI-generated from sample data. Double-check before making decisions.</p>}
+      {current?.text && (
+        <p className="mt-3 text-xs text-slate-500">
+          AI-generated from sample data. Double-check before making decisions.
+          {current.saved && (
+            <>
+              {" "}Saved to <Link href="/dashboard" className="text-brand-700 hover:underline">your shortlist</Link>.
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }

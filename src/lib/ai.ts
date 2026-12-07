@@ -1,4 +1,4 @@
-const MODEL = () => process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash";
+export const MODEL = () => process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash";
 
 /** True when an OpenRouter key is set (in Vercel env vars or .env.local). */
 export const isAiConfigured = () => Boolean(process.env.OPENROUTER_API_KEY?.trim());
