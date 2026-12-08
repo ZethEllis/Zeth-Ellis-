@@ -15,9 +15,10 @@ export async function askGemini(system: string, prompt: string): Promise<string>
     body: JSON.stringify({
       model: MODEL(),
       // Newer Gemini models "think" before answering, and that thinking counts toward max_tokens.
-      // Keep thinking short and leave room for a full answer; the prompts still ask for under ~250 words.
-      max_tokens: 2000,
-      reasoning: { effort: "low", exclude: true },
+      // Cap the thinking at a fixed budget and leave plenty of room for the answer itself.
+      // The prompts still ask for under ~250 words, and replies are trimmed to 4,000 characters before saving.
+      max_tokens: 8000,
+      reasoning: { max_tokens: 1024, exclude: true },
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
@@ -32,6 +33,10 @@ export async function askGemini(system: string, prompt: string): Promise<string>
   const data = await res.json();
   const choice = data.choices?.[0];
   const text: string | undefined = choice?.message?.content;
+  if (choice?.finish_reason === "length") {
+    // Logged so a cut-off reply shows up in Vercel logs with how many tokens were used.
+    console.error("AI reply hit the token limit:", JSON.stringify(data.usage ?? {}));
+  }
   if (!text) throw new Error(choice?.finish_reason === "length" ? "The reply was cut off" : "Empty reply");
   return text.trim();
 }

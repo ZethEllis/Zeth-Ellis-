@@ -128,7 +128,7 @@ Row Level Security is on for every table. Volumes today: 30 careers, 60 programs
 
 - AI compare requires sign-in, accepts only real career slugs, 2 to 3 of them, no duplicates.
 - AI plans only for careers on the user's shortlist, at most 5 per account per day.
-- The model only receives facts from this database (plus public live job ads for plans); replies are capped (2,000 tokens, with the model's thinking kept short), stripped of markdown and limited to 4,000 characters before saving.
+- The model only receives facts from this database (plus public live job ads for plans); replies are capped (8,000 tokens, with the model's thinking limited to 1,024), stripped of markdown and limited to 4,000 characters before saving.
 - Users can only read or change their own rows (Row Level Security).
 - Keys never leave the server; logs never print request URLs that contain keys.
 
