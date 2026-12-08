@@ -14,7 +14,10 @@ export async function askGemini(system: string, prompt: string): Promise<string>
     },
     body: JSON.stringify({
       model: MODEL(),
-      max_tokens: 700,
+      // Newer Gemini models "think" before answering, and that thinking counts toward max_tokens.
+      // Keep thinking short and leave room for a full answer; the prompts still ask for under ~250 words.
+      max_tokens: 2000,
+      reasoning: { effort: "low", exclude: true },
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
@@ -27,7 +30,8 @@ export async function askGemini(system: string, prompt: string): Promise<string>
     throw new Error(`OpenRouter ${res.status}: ${body?.error?.message ?? res.statusText}`);
   }
   const data = await res.json();
-  const text: string | undefined = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error("Empty reply");
+  const choice = data.choices?.[0];
+  const text: string | undefined = choice?.message?.content;
+  if (!text) throw new Error(choice?.finish_reason === "length" ? "The reply was cut off" : "Empty reply");
   return text.trim();
 }

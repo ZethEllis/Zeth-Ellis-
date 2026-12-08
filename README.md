@@ -54,7 +54,7 @@ Set these in `.env.local` locally and in **Vercel → project `zeth-ellis-` → 
 | `SUPABASE_SERVICE_ROLE_KEY` | Only for `npm run seed` | Admin key for loading seed data. Never put it in Vercel or the browser | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SITE_URL` | Yes in production | Where sign-in emails send people back | Your live URL |
 | `OPENROUTER_API_KEY` | For AI compare | Pays for AI calls. Set a credit limit on the key | openrouter.ai → Keys |
-| `OPENROUTER_MODEL` | No | Overrides the model (default `google/gemini-2.5-flash`) | openrouter.ai/models |
+| `OPENROUTER_MODEL` | Yes, in practice | The model to use. The code default `google/gemini-2.5-flash` was retired by OpenRouter in Dec 2026, so set a current Gemini Flash model here | openrouter.ai/models |
 | `ADZUNA_APP_ID` | For live jobs | Adzuna app ID | developer.adzuna.com → Dashboard → API Access Details |
 | `ADZUNA_APP_KEY` | For live jobs | Adzuna app key (free) | same page |
 
@@ -128,7 +128,7 @@ Row Level Security is on for every table. Volumes today: 30 careers, 60 programs
 
 - AI compare requires sign-in, accepts only real career slugs, 2 to 3 of them, no duplicates.
 - AI plans only for careers on the user's shortlist, at most 5 per account per day.
-- The model only receives facts from this database (plus public live job ads for plans); replies are capped (700 tokens), stripped of markdown and limited to 4,000 characters before saving.
+- The model only receives facts from this database (plus public live job ads for plans); replies are capped (2,000 tokens, with the model's thinking kept short), stripped of markdown and limited to 4,000 characters before saving.
 - Users can only read or change their own rows (Row Level Security).
 - Keys never leave the server; logs never print request URLs that contain keys.
 
